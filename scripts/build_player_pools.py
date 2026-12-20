@@ -148,7 +148,11 @@ def main():
         for item in needs:
             person=resolved.get(item["player_id"])
             if not person: continue
-            name,college=person
+            name,profile_college=person
+            # Prefer the season roster's official college field over text scraped from profile prose.
+            match=next((r for r in roster_by_year[item["year"]] if norm(pick(r,"full_name"))==norm(name) and pick(r,"college")),None)
+            if not match: continue
+            college=pick(match,"college")
             category="pro_bowl" if item["honor"]=="pro_bowl" else "all_pro"
             out[category+"_"+str(item["year"])].append(record(name,college,str(item["year"])+"-cfbd-"+item["player_id"]))
 
