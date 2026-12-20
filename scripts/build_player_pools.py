@@ -1,5 +1,6 @@
 import csv, io, json, os, re, urllib.request
 from collections import defaultdict
+import gzip
 
 YEARS=range(2015,2026)
 BASE="https://github.com/nflverse/nflverse-data/releases/download"
@@ -44,13 +45,13 @@ def main():
             p=record(name,college,f"{y}-{team}-{norm(name)}",team,pos)
             if not p: continue
             if team in teams: sb.append(p)
-            depth=pick(r,"depth_chart_position")
-            # nflverse encodes first-string depth positions as QB1, WR1, LT1, etc.
-            if re.search(r"1$",depth): starters.append(p)
+            # Starter pool is assembled from dedicated historical depth charts below.
         out[f"super_bowl_{y}"]=sb
         out[f"starters_{y}"]=starters
     # Official honors membership, joined to nflverse's player master for verified colleges.
-    honors=rows(get("https://collegefootballdigest.com/data/nfl-honors.csv")); print("HONORS FIELDS",list(honors[0]) if honors else [],"HONORS SAMPLE",honors[:2])
+    honors=rows(get("https://collegefootballdigest.com/data/nfl-honors.csv"))
+    print("HONOR COUNTS", {str(y):sum(1 for h in honors if str(h.get("season","")).strip()==str(y)) for y in YEARS})
+    print("HONOR VALUES",sorted(set((h.get("honor",""),h.get("selector","")) for h in honors if str(h.get("season","")).strip() in {str(y) for y in YEARS}))[:80])
     players=rows(get(f"{BASE}/players/players.csv"))
     by_id={}
     by_name={}
@@ -62,6 +63,29 @@ def main():
             val=pick(p,field)
             if val: by_id[val.lower()]= (name,college,pick(p,"gsis_id") or val)
         by_name[norm(name)]=(name,college,pick(p,"gsis_id") or norm(name))
+    # Build first-string starters from nflverse depth-chart snapshots.
+    for y in YEARS:
+        raw=get(f"{BASE}/depth_charts/depth_charts_{y}.csv.gz")
+        depth_rows=rows(gzip.decompress(raw))
+        if y<=2024:
+            latest=max((int(pick(x,"week") or 0) for x in depth_rows if pick(x,"game_type").upper()=="REG"),default=0)
+            selected_depth=[x for x in depth_rows if pick(x,"game_type").upper()=="REG" and int(pick(x,"week") or 0)==latest and pick(x,"depth_team")=="1"]
+            team_key="club_code"; pos_key="position"
+        else:
+            latest=max((pick(x,"dt") for x in depth_rows),default="")
+            selected_depth=[x for x in depth_rows if pick(x,"dt")==latest and pick(x,"pos_rank")=="1"]
+            team_key="team"; pos_key="pos_abb"
+        starter_pool=[]; starter_seen=set()
+        for d in selected_depth:
+            pid=pick(d,"gsis_id")
+            person=by_id.get(pid.lower()) if pid else None
+            if not person: continue
+            name,college,ident=person
+            p=record(name,college,f"{y}-{ident}",pick(d,team_key),pick(d,pos_key))
+            if p and norm(name) not in starter_seen:
+                starter_seen.add(norm(name)); starter_pool.append(p)
+        out[f"starters_{y}"]=starter_pool
+        print("STARTERS",y,len(starter_pool))
     missing=[]
     for y in YEARS:
         pb=[]; ap=[]; seen_pb=set(); seen_ap=set()
