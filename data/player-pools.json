@@ -1,1 +1,134 @@
-{}
+{
+  "rookie_2015": [
+    {
+      "id": "2015-todd-gurley",
+      "name": "Todd Gurley",
+      "college": "Georgia"
+    },
+    {
+      "id": "2015-marcus-peters",
+      "name": "Marcus Peters",
+      "college": "Washington"
+    }
+  ],
+  "rookie_2016": [
+    {
+      "id": "2016-dak-prescott",
+      "name": "Dak Prescott",
+      "college": "Mississippi State"
+    },
+    {
+      "id": "2016-joey-bosa",
+      "name": "Joey Bosa",
+      "college": "Ohio State"
+    }
+  ],
+  "rookie_2017": [
+    {
+      "id": "2017-alvin-kamara",
+      "name": "Alvin Kamara",
+      "college": "Tennessee"
+    },
+    {
+      "id": "2017-marshon-lattimore",
+      "name": "Marshon Lattimore",
+      "college": "Ohio State"
+    }
+  ],
+  "rookie_2018": [
+    {
+      "id": "2018-saquon-barkley",
+      "name": "Saquon Barkley",
+      "college": "Penn State"
+    },
+    {
+      "id": "2018-shaquille-leonard",
+      "name": "Shaquille Leonard",
+      "college": "South Carolina State"
+    }
+  ],
+  "rookie_2019": [
+    {
+      "id": "2019-kyler-murray",
+      "name": "Kyler Murray",
+      "college": "Oklahoma"
+    },
+    {
+      "id": "2019-nick-bosa",
+      "name": "Nick Bosa",
+      "college": "Ohio State"
+    }
+  ],
+  "rookie_2020": [
+    {
+      "id": "2020-justin-herbert",
+      "name": "Justin Herbert",
+      "college": "Oregon"
+    },
+    {
+      "id": "2020-chase-young",
+      "name": "Chase Young",
+      "college": "Ohio State"
+    }
+  ],
+  "rookie_2021": [
+    {
+      "id": "2021-jamarr-chase",
+      "name": "Ja'Marr Chase",
+      "college": "LSU"
+    },
+    {
+      "id": "2021-micah-parsons",
+      "name": "Micah Parsons",
+      "college": "Penn State"
+    }
+  ],
+  "rookie_2022": [
+    {
+      "id": "2022-garrett-wilson",
+      "name": "Garrett Wilson",
+      "college": "Ohio State"
+    },
+    {
+      "id": "2022-sauce-gardner",
+      "name": "Sauce Gardner",
+      "college": "Cincinnati"
+    }
+  ],
+  "rookie_2023": [
+    {
+      "id": "2023-cj-stroud",
+      "name": "C.J. Stroud",
+      "college": "Ohio State"
+    },
+    {
+      "id": "2023-will-anderson",
+      "name": "Will Anderson Jr.",
+      "college": "Alabama"
+    }
+  ],
+  "rookie_2024": [
+    {
+      "id": "2024-jayden-daniels",
+      "name": "Jayden Daniels",
+      "college": "LSU"
+    },
+    {
+      "id": "2024-jared-verse",
+      "name": "Jared Verse",
+      "college": "Florida State"
+    }
+  ],
+  "rookie_2025": [
+    {
+      "id": "2025-tetairoa-mcmillan",
+      "name": "Tetairoa McMillan",
+      "college": "Arizona"
+    },
+    {
+      "id": "2025-carson-schwesinger",
+      "name": "Carson Schwesinger",
+      "college": "UCLA"
+    }
+  ]
+}
