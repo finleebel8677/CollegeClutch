@@ -37,7 +37,7 @@ def main():
     roster_by_year={}
     for y in YEARS:
         data=get(f"{BASE}/rosters/roster_{y}.csv")
-        roster_by_year[y]=rows(data)
+        roster_by_year[y]=rows(data); print("ROSTER SAMPLE",y,list(roster_by_year[y][0]) if roster_by_year[y] else [],"DEPTH",list(dict.fromkeys(pick(x,"depth_chart_position") for x in roster_by_year[y][:40])))
         teams=set(TEAMS[y]); sb=[]; starters=[]
         for r in roster_by_year[y]:
             name=pick(r,"full_name"); college=pick(r,"college"); team=pick(r,"team"); pos=pick(r,"position")
@@ -50,7 +50,7 @@ def main():
         out[f"super_bowl_{y}"]=sb
         out[f"starters_{y}"]=starters
     # Official honors membership, joined to nflverse's player master for verified colleges.
-    honors=rows(get("https://collegefootballdigest.com/data/nfl-honors.csv"))
+    honors=rows(get("https://collegefootballdigest.com/data/nfl-honors.csv")); print("HONORS FIELDS",list(honors[0]) if honors else [],"HONORS SAMPLE",honors[:2])
     players=rows(get(f"{BASE}/players/players.csv"))
     by_id={}
     by_name={}
@@ -101,7 +101,7 @@ def main():
         with open("data/honors-unmatched.json","w") as f: json.dump(missing,f,indent=2)
     required=[f"{c}_{y}" for c in ("pro_bowl","all_pro","super_bowl","starters","rookie") for y in YEARS]
     empty=[k for k in required if not out.get(k)]
-    if empty: raise SystemExit("Refusing to publish empty pools: "+", ".join(empty))
+    if empty: raise SystemExit("Refusing to publish empty pools: "+", ".join(empty)+"; sample honor fields="+str(list(honors[0]) if honors else [])+"; sample honor="+str(honors[:3]))
     # Catch likely data-mapping failures rather than shipping tiny/partial honors pools.
     for y in YEARS:
         if len(out[f"pro_bowl_{y}"])<35: raise SystemExit(f"Pro Bowl {y} unexpectedly small: {len(out[f'pro_bowl_{y}'])}")
