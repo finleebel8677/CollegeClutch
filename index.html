@@ -270,6 +270,7 @@ function finish(msg){stop();$('winner').textContent=game.scores[0]===game.scores
 async function loadPool(category,year){
   if(Number(year)===2026)throw new Error('2026 player pools are unavailable until the season records are finalized. Choose 2015–2025.');
   const key=category+'_'+year;
+  if(!Object.keys(pools).length){const response=await fetch('./data/player-pools.json');if(!response.ok)throw new Error('Could not load the player database.');pools=await response.json();}
   if(Array.isArray(pools[key])&&pools[key].length)return pools[key];
   if(category!=='starters')return [];
   const url='https://github.com/nflverse/nflverse-data/releases/download/rosters/roster_'+year+'.csv';
