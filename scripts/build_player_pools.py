@@ -1,4 +1,4 @@
-import csv, io, json, os, re, urllib.request
+import csv, io, json, os, re, urllib.request, html
 from collections import defaultdict
 
 YEARS=range(2015,2026)
@@ -14,6 +14,24 @@ def pick(d,*keys):
     for k in keys:
         if k in d and d[k] not in (None,""): return str(d[k]).strip()
     return ""
+def profile(pid):
+    try:
+        page=get("https://collegefootballdigest.com/players/p-"+pid).decode("utf-8","ignore")
+        h=re.search(r"<h1[^>]*>(.*?)</h1>",page,re.I|re.S)
+        name=html.unescape(re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",h.group(1))).strip()) if h else ""
+        paras=[html.unescape(re.sub(r"\s+"," ",re.sub(r"<[^>]+>"," ",x))).strip() for x in re.findall(r"<p[^>]*>(.*?)</p>",page,re.I|re.S)]
+        college=""
+        for line in paras:
+            m=re.search(r"^[^,]+,\s*(.+?),\s*(?:19|20)\d{2}\s*[–-]",line)
+            if m: college=m.group(1).strip(); break
+        if not college:
+            for line in paras:
+                m=re.search(r"played .*? at ([A-Z][A-Za-z .&'-]+?)(?:\s*\(|\s*—|\s*from)",line,re.I)
+                if m: college=m.group(1).strip(); break
+        return (pid,name,college) if name and college else (pid,"","")
+    except Exception:
+        return (pid,"","")
+
 def record(name,college,ident,team="",position=""):
     if not name or not college: return None
     return {"id":ident or norm(name),"name":name,"college":college,**({"team":team} if team else {}),**({"position":position} if position else {})}
@@ -108,12 +126,26 @@ def main():
                 candidate=by_name.get(norm(pick(h,"player_name","name")))
                 person=candidate
             if not person:
-                missing.append({"year":y,"player_id":pid,"honor":honor,"selector":selector}); continue
+                missing.append({"year":y,"player_id":pid,"honor":honor,"selector":selector})
+                continue
             name,college,ident=person
             p=record(name,college,f"{y}-{ident}")
             if p: target.append(p)
         out[f"pro_bowl_{y}"]=pb
         out[f"all_pro_{y}"]=ap
+    # Crosswalk legacy honors IDs through their public player profiles when needed.
+    if missing:
+        resolved={}
+        for pid in sorted(set(x["player_id"] for x in missing)):
+            result=profile(pid)
+            if result[1] and result[2]: resolved[pid]=(result[1],result[2])
+        for item in missing:
+            person=resolved.get(item["player_id"])
+            if not person: continue
+            name,college=person
+            category="pro_bowl" if item["honor"]=="pro_bowl" else "all_pro"
+            out[category+"_"+str(item["year"])].append(record(name,college,str(item["year"])+"-cfbd-"+item["player_id"]))
+
     # De-duplicate every pool and refuse to publish incomplete honors pools.
     for key,pool in out.items():
         seen=set(); clean=[]
