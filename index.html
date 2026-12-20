@@ -286,3 +286,22 @@ $('correct').onclick=()=>{game.scores[game.turn]++;score();end('CORRECT · +1 PO
 $('pass').onclick=()=>end('Turn passed.');$('reveal').onclick=()=>end('College revealed.',true);$('next').onclick=()=>{game.turn=1-game.turn;score();if(draw())clock()};$('back').onclick=()=>{stop();screen('setup')};$('again').onclick=()=>{stop();screen('setup')};
 document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('selectstart',e=>{if(!e.target.closest('input,textarea'))e.preventDefault()});document.addEventListener('gesturestart',e=>e.preventDefault(),{passive:false});
 </script></body></html>
+
+/* Lift the setup title and let the existing panel content use the full height */
+@media (orientation:landscape){
+ .shell{padding-top:calc(2px + env(safe-area-inset-top,0px))}
+ #setup .top{display:none!important}
+ #setup .hero{margin:0 0 10px!important}
+ #setup .hero h1{margin:2px 0 5px}
+ #setup .layout{flex:1 1 auto;min-height:0;align-content:stretch;gap:12px}
+ #setup .panel{height:100%;padding:clamp(12px,2.2vh,20px);justify-content:space-evenly}
+ #setup .heading{margin-bottom:clamp(10px,2vh,17px)}
+ #setup .teams,#setup .wheels{gap:clamp(8px,1.5vh,13px)}
+ #setup .field input,#setup .wheel select{padding:clamp(10px,1.8vh,15px) 9px}
+ #setup .rules{margin-top:clamp(10px,2vh,17px);gap:8px}
+ #setup .rule{padding:clamp(9px,1.8vh,15px) 4px}
+ #setup .wheel{padding:clamp(9px,1.8vh,15px)}
+ #setup .wheel-icon{margin-bottom:clamp(4px,1vh,9px)}
+ #setup .note{margin:clamp(8px,1.5vh,13px) 1px;line-height:1.4}
+ #setup .primary{padding:clamp(11px,1.8vh,15px);margin-top:clamp(7px,1.2vh,11px)}
+}
