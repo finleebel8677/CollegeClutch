@@ -2,6 +2,8 @@
 
 A mobile-first, two-team NFL college guessing game.
 
+Hosted with GitHub Pages from the `main` branch.
+
 ## How to play
 
 - Enter two team names and select a player category and season.
