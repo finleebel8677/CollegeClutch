@@ -1,0 +1,114 @@
+import csv, io, json, os, re, urllib.request
+from collections import defaultdict
+
+YEARS=range(2015,2026)
+BASE="https://github.com/nflverse/nflverse-data/releases/download"
+TEAMS={2015:["CAR","DEN"],2016:["NE","ATL"],2017:["PHI","NE"],2018:["LA","NE"],2019:["KC","SF"],2020:["KC","TB"],2021:["CIN","LA"],2022:["KC","PHI"],2023:["KC","SF"],2024:["PHI","KC"],2025:["SEA","NE"]}
+def get(url):
+    req=urllib.request.Request(url,headers={"User-Agent":"CollegeClutch-data-builder"})
+    with urllib.request.urlopen(req,timeout=90) as r: return r.read()
+def rows(data):
+    return list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"))))
+def norm(s): return re.sub(r"[^a-z0-9]","",str(s or "").lower())
+def pick(d,*keys):
+    for k in keys:
+        if k in d and d[k] not in (None,""): return str(d[k]).strip()
+    return ""
+def record(name,college,ident,team="",position=""):
+    if not name or not college: return None
+    return {"id":ident or norm(name),"name":name,"college":college,**({"team":team} if team else {}),**({"position":position} if position else {})}
+def main():
+    out={}
+    # Rookie of the Year: AP offensive and defensive winners.
+    rookies={
+    2015:[("Todd Gurley","Georgia"),("Marcus Peters","Washington")],
+    2016:[("Dak Prescott","Mississippi State"),("Joey Bosa","Ohio State")],
+    2017:[("Alvin Kamara","Tennessee"),("Marshon Lattimore","Ohio State")],
+    2018:[("Saquon Barkley","Penn State"),("Shaquille Leonard","South Carolina State")],
+    2019:[("Kyler Murray","Oklahoma"),("Nick Bosa","Ohio State")],
+    2020:[("Justin Herbert","Oregon"),("Chase Young","Ohio State")],
+    2021:[("Ja'Marr Chase","LSU"),("Micah Parsons","Penn State")],
+    2022:[("Garrett Wilson","Ohio State"),("Sauce Gardner","Cincinnati")],
+    2023:[("C.J. Stroud","Ohio State"),("Will Anderson Jr.","Alabama")],
+    2024:[("Jayden Daniels","LSU"),("Jared Verse","Florida State")],
+    2025:[("Tetairoa McMillan","Arizona"),("Carson Schwesinger","UCLA")]}
+    for y,ps in rookies.items(): out[f"rookie_{y}"]=[record(n,c,f"{y}-{norm(n)}") for n,c in ps]
+    # Historical rosters are downloaded once and bundled locally for gameplay.
+    roster_by_year={}
+    for y in YEARS:
+        data=get(f"{BASE}/rosters/roster_{y}.csv")
+        roster_by_year[y]=rows(data)
+        teams=set(TEAMS[y]); sb=[]; starters=[]
+        for r in roster_by_year[y]:
+            name=pick(r,"full_name"); college=pick(r,"college"); team=pick(r,"team"); pos=pick(r,"position")
+            p=record(name,college,f"{y}-{team}-{norm(name)}",team,pos)
+            if not p: continue
+            if team in teams: sb.append(p)
+            depth=pick(r,"depth_chart_position")
+            # nflverse encodes first-string depth positions as QB1, WR1, LT1, etc.
+            if re.search(r"1$",depth): starters.append(p)
+        out[f"super_bowl_{y}"]=sb
+        out[f"starters_{y}"]=starters
+    # Official honors membership, joined to nflverse's player master for verified colleges.
+    honors=rows(get("https://collegefootballdigest.com/data/nfl-honors.csv"))
+    players=rows(get(f"{BASE}/players/players.csv"))
+    by_id={}
+    by_name={}
+    for p in players:
+        college=pick(p,"college_name","college")
+        name=pick(p,"display_name","full_name")
+        if not college or not name: continue
+        for field in ("pfr_id","gsis_id","espn_id","nfl_id"):
+            val=pick(p,field)
+            if val: by_id[val.lower()]= (name,college,pick(p,"gsis_id") or val)
+        by_name[norm(name)]=(name,college,pick(p,"gsis_id") or norm(name))
+    missing=[]
+    for y in YEARS:
+        pb=[]; ap=[]; seen_pb=set(); seen_ap=set()
+        for h in honors:
+            if str(h.get("season","")).strip()!=str(y) or pick(h,"league").upper()!="NFL": continue
+            honor=pick(h,"honor").lower(); selector=pick(h,"selector").upper()
+            pid=pick(h,"player_id")
+            if honor=="pro_bowl":
+                key="pb"
+                if pid.lower() in seen_pb: continue
+                target=pb; seen_pb.add(pid.lower())
+            elif honor=="all_pro_first" and selector=="AP":
+                key="ap"
+                if pid.lower() in seen_ap: continue
+                target=ap; seen_ap.add(pid.lower())
+            else: continue
+            person=by_id.get(pid.lower())
+            if not person:
+                # Some honors rows identify players with a slightly different display-name spelling.
+                candidate=by_name.get(norm(pick(h,"player_name","name")))
+                person=candidate
+            if not person:
+                missing.append({"year":y,"player_id":pid,"honor":honor,"selector":selector}); continue
+            name,college,ident=person
+            p=record(name,college,f"{y}-{ident}")
+            if p: target.append(p)
+        out[f"pro_bowl_{y}"]=pb
+        out[f"all_pro_{y}"]=ap
+    # De-duplicate every pool and refuse to publish incomplete honors pools.
+    for key,pool in out.items():
+        seen=set(); clean=[]
+        for p in pool:
+            k=norm(p["name"])
+            if k and k not in seen: seen.add(k); clean.append(p)
+        out[key]=clean
+    if missing:
+        with open("data/honors-unmatched.json","w") as f: json.dump(missing,f,indent=2)
+    required=[f"{c}_{y}" for c in ("pro_bowl","all_pro","super_bowl","starters","rookie") for y in YEARS]
+    empty=[k for k in required if not out.get(k)]
+    if empty: raise SystemExit("Refusing to publish empty pools: "+", ".join(empty))
+    # Catch likely data-mapping failures rather than shipping tiny/partial honors pools.
+    for y in YEARS:
+        if len(out[f"pro_bowl_{y}"])<35: raise SystemExit(f"Pro Bowl {y} unexpectedly small: {len(out[f'pro_bowl_{y}'])}")
+        if len(out[f"all_pro_{y}"])<18: raise SystemExit(f"AP First-Team All-Pro {y} unexpectedly small: {len(out[f'all_pro_{y}'])}")
+        if len(out[f"super_bowl_{y}"])<80: raise SystemExit(f"Super Bowl {y} roster unexpectedly small: {len(out[f'super_bowl_{y}'])}")
+        if len(out[f"starters_{y}"])<250: raise SystemExit(f"Starters {y} unexpectedly small: {len(out[f'starters_{y}'])}")
+    os.makedirs("data",exist_ok=True)
+    with open("data/player-pools.json","w") as f: json.dump(out,f,indent=2,ensure_ascii=False)
+    print("Built",len(required),"pools; total players:",sum(map(len,out.values())),"; unmatched honors:",len(missing))
+if __name__=="__main__": main()
