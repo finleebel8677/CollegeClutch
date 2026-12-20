@@ -253,7 +253,7 @@ body{position:fixed;inset:0}
 <section id="result" class="screen"><div class="result"><div class="eyebrow">FINAL SCORE</div><h2 id="winner"></h2><p id="summary" class="note"></p><div class="scoreboard"><div class="score"><div class="score-name" id="fn0"></div><div class="score-num" id="fp0"></div></div><div class="vs">FINAL</div><div class="score"><div class="score-name" id="fn1"></div><div class="score-num" id="fp1"></div></div></div><button class="primary" id="again">PLAY AGAIN</button></div></section></div>
 <script>
 const $=id=>document.getElementById(id), labels={pro_bowl:'Pro Bowl',all_pro:'First-Team All-Pro',super_bowl:'Super Bowl roster',rookie:'Rookie of the Year',starters:'League-wide starters'};
-for(let y=2025;y>=2002;y--){let o=document.createElement('option');o.value=y;o.textContent=y;$('season').append(o)}$('season').value='2015';
+for(let y=2026;y>=2015;y--){let o=document.createElement('option');o.value=y;o.textContent=y;if(y===2026){o.disabled=true;o.textContent='2026 · UNAVAILABLE'}$('season').append(o)}$('season').value='2015';
 function desc(){let c=$('category').value,y=$('season').value;$('description').textContent=c==='starters'?'Random starters from all 32 NFL teams in the '+y+' season.':'Random players from the '+y+' '+labels[c]+' player pool.'}
 $('category').onchange=desc;$('season').onchange=desc;desc();
 let game={teams:[],scores:[0,0],turn:0,seconds:15,timer:null,player:null,used:[]},pools={};
@@ -268,6 +268,7 @@ function end(msg,showAnswer=false){stop();$('correct').disabled=true;$('pass').d
 function revealAnswer(){$('collegeAnswer').textContent=game.player.college;$('answerCard').classList.add('show')}
 function finish(msg){stop();$('winner').textContent=game.scores[0]===game.scores[1]?'IT’S A TIE!':game.teams[game.scores[0]>game.scores[1]?0:1]+' WIN!';$('summary').textContent=msg;for(let i=0;i<2;i++){$('fn'+i).textContent=game.teams[i];$('fp'+i).textContent=game.scores[i]}screen('result')}
 async function loadPool(category,year){
+  if(Number(year)===2026)throw new Error('2026 player pools are unavailable until the season records are finalized. Choose 2015–2025.');
   const key=category+'_'+year;
   if(Array.isArray(pools[key])&&pools[key].length)return pools[key];
   if(category!=='starters')return [];
