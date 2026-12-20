@@ -51,7 +51,7 @@ def main():
     honors=rows(get("https://collegefootballdigest.com/data/nfl-honors.csv"))
     print("HONOR COUNTS", {str(y):sum(1 for h in honors if str(h.get("season","")).strip()==str(y)) for y in YEARS})
     print("HONOR VALUES",sorted(set((h.get("honor",""),h.get("selector","")) for h in honors if str(h.get("season","")).strip() in {str(y) for y in YEARS}))[:80]); print("2015 HONORS", [h for h in honors if str(h.get("season","")).strip()=="2015"][:8])
-    players=rows(get(f"{BASE}/players/players.csv")); print("PLAYER MASTER SAMPLE",players[:2]); print("2015 ID MATCHES",[(pid,by_id.get(pid)) for pid in ["482597","514134","501689"]])
+    players=rows(get(f"{BASE}/players/players.csv")); print("PLAYER MASTER SAMPLE",players[:2])
     by_id={}
     by_name={}
     for p in players:
@@ -62,6 +62,7 @@ def main():
             val=pick(p,field)
             if val: by_id[val.lower()]= (name,college,pick(p,"gsis_id") or val)
         by_name[norm(name)]=(name,college,pick(p,"gsis_id") or norm(name))
+    print("2015 ID MATCHES",[(pid,by_id.get(pid)) for pid in ["482597","514134","501689"]])
     # Build first-string starters from nflverse depth-chart snapshots.
     for y in YEARS:
         raw=get(f"{BASE}/depth_charts/depth_charts_{y}.csv")
