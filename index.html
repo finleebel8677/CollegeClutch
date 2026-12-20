@@ -183,7 +183,19 @@ body{position:fixed;inset:0}
  #setup .note{display:none}
  #setup .small{display:none}
 }
-</style></head><body><div class="shell"><header class="top"><div class="brand"><div class="mark">CC</div><div>COLLEGE CLUTCH<small>THE NFL COLLEGE CHALLENGE</small></div></div><div class="tag">2-TEAM GAME</div></header>
+
+/* Landscape-first experience. Safari cannot be forced to rotate, so block portrait cleanly. */
+#rotateOverlay{display:none;position:fixed;inset:0;z-index:9999;background:radial-gradient(ellipse at 50% 0%,#1b3858,transparent 65%),#07101d;align-items:center;justify-content:center;padding:24px;text-align:center}
+.rotate-card{width:min(100%,420px);border:1px solid #29405c;background:linear-gradient(145deg,#142943,#0d1b2d);border-radius:16px;padding:28px 22px;box-shadow:0 18px 55px #0008}
+.rotate-icon{font-size:48px;color:#c7f36b;line-height:1;margin-bottom:16px}
+.rotate-kicker{font-size:10px;letter-spacing:.2em;font-weight:950;color:#c7f36b}
+.rotate-card h2{font-size:clamp(25px,7vw,36px);letter-spacing:-.04em;margin:9px 0}
+.rotate-card p{font-size:14px;line-height:1.55;color:#91a3ba;margin:0 auto 18px;max-width:320px}
+.rotate-hint{display:inline-block;padding:9px 13px;border:1px solid #49617b;border-radius:8px;color:#f4f7fb;font-size:10px;font-weight:950;letter-spacing:.13em}
+@media (orientation:portrait){#rotateOverlay{display:flex}}
+@media (orientation:landscape){#rotateOverlay{display:none}}
+</style></head><body><div id="rotateOverlay" role="status" aria-live="polite"><div class="rotate-card"><div class="rotate-icon">↻</div><div class="rotate-kicker">COLLEGE CLUTCH</div><h2>TURN YOUR PHONE</h2><p>College Clutch is designed to play horizontally. Rotate your iPhone sideways to continue.</p><div class="rotate-hint">LANDSCAPE MODE REQUIRED</div></div></div>
+<div class="shell"><header class="top"><div class="brand"><div class="mark">CC</div><div>COLLEGE CLUTCH<small>THE NFL COLLEGE CHALLENGE</small></div></div><div class="tag">2-TEAM GAME</div></header>
 <section id="setup" class="screen active"><div class="hero"><div class="eyebrow">KNOW THE PLAYER. KNOW THE SCHOOL.</div><h1>COLLEGE <span>CLUTCH</span></h1><p>Two teams. One NFL player. Fifteen seconds to name the college. Every point counts.</p></div><div class="layout">
 <div class="panel"><h3 class="heading">01 / NAME YOUR TEAMS</h3><div class="teams"><div class="field"><label for="team1">TEAM 01</label><input id="team1" maxlength="20" value="Team 1"></div><div class="field"><label for="team2">TEAM 02</label><input id="team2" maxlength="20" value="Team 2"></div></div><div class="rules"><div class="rule"><strong>15</strong><span>SECONDS</span></div><div class="rule"><strong>+1</strong><span>CORRECT</span></div><div class="rule"><strong>2</strong><span>TEAMS</span></div></div></div>
 <div class="panel"><h3 class="heading">02 / CHOOSE THE PLAYER POOL</h3><div class="wheels"><div class="wheel"><div class="wheel-icon">🎡</div><div class="wheel-label">CATEGORY WHEEL</div><select id="category"><option value="pro_bowl">Pro Bowl roster</option><option value="all_pro">First-Team All-Pro</option><option value="super_bowl">Super Bowl roster</option><option value="rookie">Rookie of the Year</option><option value="starters">League-wide starters</option></select></div><div class="wheel"><div class="wheel-icon">📅</div><div class="wheel-label">YEAR WHEEL</div><select id="season"></select></div></div><p class="note" id="description">Choose a category and season. Players will be randomly drawn from that exact roster or player group.</p><button class="primary" id="start">START GAME →</button><p class="note"><b>Player accuracy comes first.</b> We're connecting verified NFL player and roster records. The game won't use made-up players or college answers.</p></div></div><p class="small">BUILT FOR FOOTBALL FANS · COLLEGE CLUTCH</p></section>
