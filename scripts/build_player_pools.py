@@ -1,4 +1,5 @@
 import csv, io, json, os, re, urllib.request, html
+from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict
 
 YEARS=range(2015,2026)
@@ -135,11 +136,16 @@ def main():
         out[f"all_pro_{y}"]=ap
     # Crosswalk legacy honors IDs through their public player profiles when needed.
     if missing:
-        resolved={}
-        for pid in sorted(set(x["player_id"] for x in missing)):
-            result=profile(pid)
-            if result[1] and result[2]: resolved[pid]=(result[1],result[2])
+        needs=[]
         for item in missing:
+            category="pro_bowl" if item["honor"]=="pro_bowl" else "all_pro"
+            key=category+"_"+str(item["year"])
+            minimum=35 if category=="pro_bowl" else 18
+            if len(out.get(key,[]))<minimum: needs.append(item)
+        ids=sorted(set(x["player_id"] for x in needs))
+        with ThreadPoolExecutor(max_workers=16) as executor:
+            resolved={pid:(name,college) for pid,name,college in executor.map(profile,ids) if name and college}
+        for item in needs:
             person=resolved.get(item["player_id"])
             if not person: continue
             name,college=person
