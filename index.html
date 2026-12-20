@@ -55,6 +55,49 @@
  .game-player{padding:12px}
  .game-answer strong{font-size:25px}
 }
+
+/* Fixed-screen app: no page or panel scrolling */
+html,body{width:100%;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0}
+.shell{height:100%;height:100dvh;min-height:0;overflow:hidden;padding-top:calc(8px + env(safe-area-inset-top));padding-bottom:calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.screen{min-height:0;flex:1;overflow:hidden}
+.screen.active{min-height:0}
+#setup.active{display:flex;flex-direction:column;justify-content:center}
+#setup .hero{margin:8px 0 14px;flex-shrink:0}
+#setup .layout{min-height:0;flex:0 1 auto;grid-template-columns:1fr 1fr;gap:10px}
+#setup .panel{min-width:0;padding:12px}
+#setup .heading{margin-bottom:9px}
+#setup .note{font-size:10px;line-height:1.35;margin:8px 1px}
+#setup .rules{margin-top:9px}
+#setup .small{margin:9px 0 0}
+#game.active{min-height:0}
+#result.active{display:flex;align-items:center;justify-content:center}
+@media (orientation:portrait){
+ .shell{padding-left:10px;padding-right:10px}
+ #setup .hero h1{font-size:clamp(34px,9vw,48px)}
+ #setup .hero p{font-size:11px}
+ #setup .layout{grid-template-columns:1fr 1fr;gap:7px}
+ #setup .panel{padding:9px}
+ #setup .wheel{padding:8px}
+ #setup .wheel-icon{font-size:18px}
+ #setup .field input{padding:9px;font-size:12px}
+ #setup .wheel select{padding:9px 5px;font-size:10px}
+ #setup .rule{padding:7px 3px}
+ #setup .rule strong{font-size:17px}
+ #setup .rule span{font-size:8px}
+ #setup .primary{padding:10px;font-size:11px}
+ #setup .note{font-size:9px}
+}
+@media (orientation:landscape){
+ .shell{width:min(100% - 28px,1180px)}
+ #setup .hero{margin:4px 0 8px}
+ #setup .hero h1{font-size:clamp(30px,5vw,44px)}
+ #setup .hero p{font-size:11px}
+ #setup .layout{grid-template-columns:1fr 1fr}
+ #setup .panel{padding:10px}
+ #setup .note{margin:6px 1px}
+ #game.active{grid-template-rows:auto auto auto minmax(0,1fr) auto auto auto}
+}
 </style></head><body><div class="shell"><header class="top"><div class="brand"><div class="mark">CC</div><div>COLLEGE CLUTCH<small>THE NFL COLLEGE CHALLENGE</small></div></div><div class="tag">2-TEAM GAME</div></header>
 <section id="setup" class="screen active"><div class="hero"><div class="eyebrow">KNOW THE PLAYER. KNOW THE SCHOOL.</div><h1>COLLEGE <span>CLUTCH</span></h1><p>Two teams. One NFL player. Fifteen seconds to name the college. Every point counts.</p></div><div class="layout">
 <div class="panel"><h3 class="heading">01 / NAME YOUR TEAMS</h3><div class="teams"><div class="field"><label for="team1">TEAM 01</label><input id="team1" maxlength="20" value="Team 1"></div><div class="field"><label for="team2">TEAM 02</label><input id="team2" maxlength="20" value="Team 2"></div></div><div class="rules"><div class="rule"><strong>15</strong><span>SECONDS</span></div><div class="rule"><strong>+1</strong><span>CORRECT</span></div><div class="rule"><strong>2</strong><span>TEAMS</span></div></div></div>
