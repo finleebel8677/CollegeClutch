@@ -170,10 +170,12 @@ def main():
         old=current_by_name.get(norm(name))
         if old is None or rank<old[0]: current_by_name[norm(name)]=(rank,info)
     career_by_name=defaultdict(list)
+    position_by_name={}
     for y in sorted(roster_by_year):
         for r in roster_by_year[y]:
-            name=pick(r,"full_name"); team=pick(r,"team")
+            name=pick(r,"full_name"); team=pick(r,"team"); pos=pick(r,"position")
             if name and team and team not in career_by_name[norm(name)]: career_by_name[norm(name)].append(team)
+            if name and pos: position_by_name[norm(name)]=pos
     for r in current_rows:
         name=pick(r,"full_name"); team=pick(r,"team")
         if name and team and team not in career_by_name[norm(name)]: career_by_name[norm(name)].append(team)
@@ -185,11 +187,11 @@ def main():
             current=current_by_name.get(norm(p["name"]))
             if current:
                 info=current[1]
-                p["team"]=info["team"] or "Not currently rostered"
-                p["position"]=info["position"] or p.get("position") or "Position unavailable"
+                p["team"]=info["team"] or (p["teams"][-1] if p["teams"] else "Team history unavailable")
+                p["position"]=info["position"] or position_by_name.get(norm(p["name"])) or p.get("position") or "Position unavailable"
             else:
-                p["team"]="Not currently rostered"
-                p["position"]=p.get("position") or "Position unavailable"
+                p["team"]=p["teams"][-1] if p["teams"] else "Team history unavailable"
+                p["position"]=position_by_name.get(norm(p["name"])) or p.get("position") or "Position unavailable"
 
     # De-duplicate every pool and refuse to publish incomplete honors pools.
     for key,pool in out.items():
