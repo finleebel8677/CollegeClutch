@@ -156,6 +156,30 @@ def main():
             category="pro_bowl" if item["honor"]=="pro_bowl" else "all_pro"
             out[category+"_"+str(item["year"])].append(record(name,college,str(item["year"])+"-cfbd-"+item["player_id"]))
 
+    # Enrich every player with their latest 2026 NFL roster team and position.
+    # Players not listed on a current roster remain explicitly marked as not rostered.
+    current_rows=rows(get(f"{BASE}/rosters/roster_2026.csv"))
+    current_by_name={}
+    for r in current_rows:
+        name=pick(r,"full_name")
+        if not name: continue
+        info={"team":pick(r,"team"),"position":pick(r,"position")}
+        # Prefer active/in-season roster rows when the feed contains multiple records.
+        status=pick(r,"status").lower()
+        rank=0 if status in ("act","active","") else 1
+        old=current_by_name.get(norm(name))
+        if old is None or rank<old[0]: current_by_name[norm(name)]=(rank,info)
+    for pool in out.values():
+        for p in pool:
+            current=current_by_name.get(norm(p["name"]))
+            if current:
+                info=current[1]
+                p["team"]=info["team"] or "Not currently rostered"
+                p["position"]=info["position"] or p.get("position") or "Position unavailable"
+            else:
+                p["team"]="Not currently rostered"
+                p["position"]=p.get("position") or "Position unavailable"
+
     # De-duplicate every pool and refuse to publish incomplete honors pools.
     for key,pool in out.items():
         seen=set(); clean=[]
