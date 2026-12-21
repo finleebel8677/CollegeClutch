@@ -169,6 +169,17 @@ def main():
         rank=0 if status in ("act","active","") else 1
         old=current_by_name.get(norm(name))
         if old is None or rank<old[0]: current_by_name[norm(name)]=(rank,info)
+    career_by_name=defaultdict(list)
+    for y in sorted(roster_by_year):
+        for r in roster_by_year[y]:
+            name=pick(r,"full_name"); team=pick(r,"team")
+            if name and team and team not in career_by_name[norm(name)]: career_by_name[norm(name)].append(team)
+    for r in current_rows:
+        name=pick(r,"full_name"); team=pick(r,"team")
+        if name and team and team not in career_by_name[norm(name)]: career_by_name[norm(name)].append(team)
+    for pool in out.values():
+        for p in pool:
+            p["teams"]=career_by_name.get(norm(p["name"]),[])
     for pool in out.values():
         for p in pool:
             current=current_by_name.get(norm(p["name"]))
